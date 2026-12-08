@@ -1,0 +1,58 @@
+{
+  "title": "AI Video Automation Demo",
+  "fps": 30,
+  "width": 1080,
+  "height": 1920,
+  "theme": {
+    "preset": "midnight",
+    "accentColor": "#38BDF8",
+    "textColor": "#FFFFFF",
+    "showProgressBar": true,
+    "brandHandle": "@videoautomation.ai"
+  },
+  "transition": {
+    "type": "fade",
+    "durationSec": 0.35
+  },
+  "cta": {
+    "text": "ফলো ও সাবস্ক্রাইব করুন",
+    "subtext": "প্রতিদিন নতুন AI অটোমেশন টিপস পেতে"
+  },
+  "scenes": [
+    {
+      "id": "hook",
+      "durationSec": 3,
+      "badge": "AI AUTOMATION",
+      "headline": "এক কমান্ডেই তৈরি হবে\n৯:১৬ শর্টস ভিডিও!",
+      "body": "কোনো ম্যানুয়াল এডিটিং ছাড়াই অটো-রেন্ডারিং",
+      "caption": "এক কমান্ডেই তৈরি করুন প্রফেশনাল শর্টস ও রিলস",
+      "layout": "center"
+    },
+    {
+      "id": "step-1",
+      "durationSec": 3.2,
+      "badge": "STEP 01",
+      "headline": "স্ক্রিপ্ট বা ক্লিপ দিন",
+      "body": "টেক্সট, ইমেজ, ভিডিও ক্লিপ ও ভয়েসওভার — সব সাপোর্ট করে",
+      "caption": "শুধু JSON ফাইল বা মিডিয়া ফোল্ডার দিয়ে দিন",
+      "layout": "center",
+      "backgroundGradient": [
+        "#111827",
+        "#312E81"
+      ]
+    },
+    {
+      "id": "step-2",
+      "durationSec": 3.5,
+      "badge": "STEP 02",
+      "headline": "অটো এডিট ও ১০৮০p রেন্ডার",
+      "body": "ডাইনামিক ক্যাপশন, ট্রানজিশন ও প্রোগ্রেস বার অটো যোগ হয়",
+      "caption": "YouTube Shorts, Reels এবং TikTok এর জন্য রেডি!",
+      "layout": "center",
+      "backgroundGradient": [
+        "#0F172A",
+        "#065F46"
+      ]
+    }
+  ]
+}

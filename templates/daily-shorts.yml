@@ -1,0 +1,49 @@
+name: Daily Automated YouTube Shorts
+
+on:
+  schedule:
+    # Runs daily at 14:00 UTC (8:00 PM Asia/Dhaka)
+    - cron: "0 14 * * *"
+  workflow_dispatch:
+    inputs:
+      job_file:
+        description: "Path to job JSON relative to shorts-engine/"
+        required: false
+        default: "jobs/sample-short.json"
+      privacy:
+        description: "YouTube privacy status (public | unlisted | private)"
+        required: false
+        default: "private"
+
+jobs:
+  render-and-upload:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: shorts-engine
+
+    steps:
+      - name: Checkout Repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: "npm"
+          cache-dependency-path: shorts-engine/package-lock.json
+
+      - name: Install Dependencies
+        run: npm ci
+
+      - name: Render Episode & Upload to YouTube Shorts
+        env:
+          YOUTUBE_CLIENT_ID: ${{ secrets.YOUTUBE_CLIENT_ID }}
+          YOUTUBE_CLIENT_SECRET: ${{ secrets.YOUTUBE_CLIENT_SECRET }}
+          YOUTUBE_REFRESH_TOKEN: ${{ secrets.YOUTUBE_REFRESH_TOKEN }}
+        run: |
+          npm run episode -- \
+            --job "${{ github.event.inputs.job_file || 'jobs/sample-short.json' }}" \
+            --profile "profiles/sample-daily-shorts.json" \
+            --upload youtube \
+            --privacy "${{ github.event.inputs.privacy || 'private' }}"

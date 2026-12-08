@@ -1,0 +1,26 @@
+# Dependencies
+node_modules/
+npm-debug.log*
+
+# Secrets & Credentials (NEVER commit)
+.env
+.env.*
+!.env.example
+client_secret.json
+*client_secret*.json
+tokens.json
+
+# Build, temp, and rendered media outputs
+.tmp/
+out/
+public/staged/
+episodes/ep-*/video.mp4
+*.mp4
+*.mov
+*.mkv
+
+# OS & Editor
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
