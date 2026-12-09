@@ -36,10 +36,10 @@ Turn a JSON script, AI-generated outline, or folder of local clips into a crisp 
     └── ep-002-2026-12-09/
         └── ...
     ```
-- **🚀 100% Unattended YouTube Auto-Publishing (Zero Browser)**
-  - Uses the official **YouTube Data API v3** with an **OAuth 2.0 Refresh Token** (the same pattern used by production GitHub Actions pipelines).
-  - Authorize **once** via `npm run auth:youtube`; every daily run after that runs completely headlessly — even with Chrome closed.
-  - Optional **Webhook uploader** (`Postiz` / `n8n` / `Make`) for cross-posting to **YouTube Shorts + Instagram Reels + TikTok**.
+- **🚀 3 Flexible Auto-Publishing Methods**
+  - **Universal AI Browser Bridge MCP (`browser-bridge`)**: Integrates directly with **[universal-ai-browser-bridge](https://github.com/itnafi1000-del/universal-ai-browser-bridge)** to control your already logged-in YouTube Studio tab — fills Title, Description, `#hashtags`, Audience, Visibility, and captures a verification screenshot with zero Google Cloud setup.
+  - **YouTube Data API v3 (`youtube-api`)**: 100% headless OAuth 2.0 Refresh Token uploader (`npm run auth:youtube` once, zero browser forever after).
+  - **Multi-Platform Webhook (`webhook`)**: Connect **Postiz / n8n / Make** to cross-post to **YouTube Shorts + Instagram Reels + TikTok**.
 - **🤖 Built-in Antigravity Agent Skill**
   - Ships with `.agents/skills/shorts-video-automation/` — an interactive onboarding + daily auto-pilot skill that interviews the user on style, niche, platform, and schedule, then generates non-repeating daily episodes automatically.
 
@@ -53,6 +53,7 @@ flowchart LR
     B --> C["Remotion 9:16 Engine<br/>(1080x1920, 30fps)"]
     C --> D["Episode Archive<br/>(episodes/ep-XXX-YYYY-MM-DD/)"]
     D --> E{"Publish Mode"}
+    E -->|browser-bridge MCP| I["YouTube Studio<br/>(Universal AI Browser Bridge)"]
     E -->|YouTube API v3| F["YouTube Shorts<br/>(OAuth Refresh Token)"]
     E -->|Webhook| G["Postiz / n8n / Make<br/>(Reels / TikTok / Shorts)"]
     E -->|Local| H["Saved Locally"]
@@ -83,6 +84,18 @@ This creates `episodes/ep-001-YYYY-MM-DD/` containing `video.mp4`, `job.json`, a
 ```bash
 npm run dev
 ```
+
+---
+
+## 🌐 Publishing via Universal AI Browser Bridge MCP (No Google Cloud Needed)
+
+Prefer publishing directly through your already logged-in Chrome YouTube Studio session without setting up Google Cloud OAuth? Install **[Universal AI Browser Bridge](https://github.com/itnafi1000-del/universal-ai-browser-bridge)** and enable the `browser-bridge` MCP server:
+
+1. Toggle the **Universal AI Browser Bridge** Chrome extension **ON**.
+2. Set `"method": "browser-bridge"` in your channel profile (`profiles/<id>.json`).
+3. When the episode finishes rendering, the agent automatically verifies `browser-bridge:browser_status`, opens/focuses `studio.youtube.com`, launches the upload modal, fills SEO Title + Description + `#hashtags`, selects **"No, it's not made for kids"**, advances to Visibility, takes a final verification screenshot via `browser-bridge:take_screenshot`, and returns your YouTube URL.
+
+See [`.agents/skills/shorts-video-automation/references/browser-bridge-upload.md`](.agents/skills/shorts-video-automation/references/browser-bridge-upload.md) for the complete MCP step-by-step flow.
 
 ---
 

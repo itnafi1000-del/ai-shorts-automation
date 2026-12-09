@@ -19,6 +19,9 @@ episodes/ep-*/video.mp4
 *.mov
 *.mkv
 
+# Local unrelated projects in workspace
+on-my-way-lyric-video/
+
 # OS & Editor
 .DS_Store
 Thumbs.db

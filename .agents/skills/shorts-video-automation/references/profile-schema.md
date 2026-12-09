@@ -29,7 +29,8 @@ Profiles are stored in `g:\video automation ai\shorts-engine\profiles\<profile-i
   },
   "publish": {
     "platform": "youtube-shorts",
-    "visibility": "Public",
+    "method": "browser-bridge",
+    "visibility": "unlisted",
     "defaultHashtags": ["#Shorts", "#AI", "#TechTips", "#BanglaTech"]
   },
   "schedule": {
