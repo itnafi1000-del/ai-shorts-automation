@@ -76,6 +76,28 @@ function appendJsonArray(filePath, item) {
   fs.writeFileSync(filePath, JSON.stringify(list, null, 2), "utf8");
 }
 
+function buildSpokenScriptFromScenes(scenes) {
+  return scenes
+    .map((s) => (s.caption || [s.headline, s.body].filter(Boolean).join(". ")).replace(/\n+/g, " ").trim())
+    .filter(Boolean)
+    .join("। ");
+}
+
+function syncScenesToVoiceover(jobData, voiceoverDurationSec) {
+  const transitionSec =
+    jobData.transition?.type === "none" ? 0 : (jobData.transition?.durationSec ?? 0.35);
+  const totalOverlap = Math.max(0, jobData.scenes.length - 1) * transitionSec;
+  const targetSum = voiceoverDurationSec + 0.6 + totalOverlap;
+  const currentSum = jobData.scenes.reduce((acc, s) => acc + (s.durationSec ?? 3.5), 0);
+  if (currentSum <= 0) return;
+
+  const scale = targetSum / currentSum;
+  for (const scene of jobData.scenes) {
+    const base = scene.durationSec ?? 3.5;
+    scene.durationSec = Math.max(1.5, Number((base * scale).toFixed(2)));
+  }
+}
+
 async function main() {
   const args = parseArgs(process.argv.slice(2));
   if (!args.job) {
@@ -127,14 +149,69 @@ async function main() {
   fs.mkdirSync(episodeDir, { recursive: true });
 
   const savedJobPath = path.join(episodeDir, "job.json");
+  const scriptOutPath = path.join(episodeDir, "script.txt");
+  const voiceoverOutPath = path.join(episodeDir, "voiceover.mp3");
   const videoOutPath = path.join(episodeDir, "video.mp4");
   const metadataPath = path.join(episodeDir, "metadata.json");
-
-  fs.writeFileSync(savedJobPath, JSON.stringify(jobData, null, 2), "utf8");
 
   console.log(`\n========================================`);
   console.log(`  Episode #${epPadded} | ${folderName}`);
   console.log(`========================================`);
+
+  // Optional Stage: Auto Voiceover Generation (edge-tts)
+  let voiceoverInfo = null;
+  let spokenText = null;
+  if (args.script) {
+    const srcScriptPath = path.isAbsolute(args.script)
+      ? args.script
+      : path.resolve(ENGINE_ROOT, args.script);
+    if (fs.existsSync(srcScriptPath)) {
+      spokenText = fs.readFileSync(srcScriptPath, "utf8").trim();
+    }
+  } else if (typeof jobData.voiceoverScript === "string" && jobData.voiceoverScript.trim()) {
+    spokenText = jobData.voiceoverScript.trim();
+  } else if (args["auto-voiceover"] || profileData?.voiceover?.enabled) {
+    spokenText = buildSpokenScriptFromScenes(jobData.scenes);
+  }
+
+  if (spokenText && !jobData.audio?.voiceoverSrc) {
+    fs.writeFileSync(scriptOutPath, spokenText, "utf8");
+    const ttsScript = path.join(__dirname, "generate-voiceover.py");
+    const ttsArgs = [ttsScript, "--script-file", scriptOutPath, "--out", voiceoverOutPath];
+    const lang = args.language || profileData?.language;
+    const voice = args.voice || profileData?.voiceover?.voice;
+    const rate = args.rate || profileData?.voiceover?.rate || "+4%";
+    if (lang) ttsArgs.push("--language", lang);
+    if (voice) ttsArgs.push("--voice", voice);
+    if (rate) ttsArgs.push("--rate", rate);
+
+    console.log(`[episode] Generating neural voiceover -> ${voiceoverOutPath}`);
+    const ttsRes = spawnSync("python", ttsArgs, {
+      cwd: ENGINE_ROOT,
+      encoding: "utf8",
+    });
+
+    if (ttsRes.status !== 0) {
+      console.error(`[episode] Voiceover generation failed:\n${ttsRes.stderr || ttsRes.stdout}`);
+      process.exit(ttsRes.status || 1);
+    }
+
+    voiceoverInfo = JSON.parse(ttsRes.stdout.trim());
+    jobData.audio = {
+      ...(jobData.audio || {}),
+      voiceoverSrc: voiceoverInfo.voiceoverPath,
+      voiceoverVolume: jobData.audio?.voiceoverVolume ?? 1,
+    };
+    syncScenesToVoiceover(jobData, voiceoverInfo.durationSec);
+    console.log(
+      `[episode] Voiceover ready (${voiceoverInfo.voice}, ${voiceoverInfo.durationSec}s) — scene timings auto-synced.`,
+    );
+  }
+
+  // Strip non-schema helper field before writing Remotion props
+  const cleanJobData = { ...jobData };
+  delete cleanJobData.voiceoverScript;
+  fs.writeFileSync(savedJobPath, JSON.stringify(cleanJobData, null, 2), "utf8");
 
   const renderScript = path.join(__dirname, "render-short.mjs");
   const renderRes = spawnSync(
@@ -170,6 +247,10 @@ async function main() {
     episodeId: `ep-${epPadded}`,
     date: dateStr,
     folder: episodeDir,
+    scriptPath: voiceoverInfo ? scriptOutPath : null,
+    voiceoverPath: voiceoverInfo ? voiceoverInfo.voiceoverPath : null,
+    voiceoverDurationSec: voiceoverInfo ? voiceoverInfo.durationSec : null,
+    voice: voiceoverInfo ? voiceoverInfo.voice : null,
     videoPath: videoOutPath,
     title: rawTitle,
     description: rawDescription,

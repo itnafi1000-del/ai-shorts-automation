@@ -24,16 +24,21 @@ Turn a JSON script, AI-generated outline, or folder of local clips into a crisp 
   - Word-highlighted **kinetic captions** positioned in the Shorts/Reels/TikTok safe zone.
   - Top progress bar, brand watermark (`@handle`), CTA outro pill, voiceover track, and auto-fading background music.
   - Built-in **Bengali + English** typography support and 5 color theme presets (`midnight`, `sunset`, `emerald`, `royal`, `minimal`).
+- **🎙️ Built-in Neural AI Voiceover (`edge-tts`) + Auto Timing Sync**
+  - Automatically generates crisp Bengali (`bn-BD-PradeepNeural`, `bn-BD-NabanitaNeural`) or English (`en-US-AndrewNeural`, `en-US-AriaNeural`) neural voiceovers (`voiceover.mp3`) with zero paid API keys.
+  - Measures exact audio duration and auto-scales scene timings so narration and visuals stay perfectly synced.
 - **🗂️ Automatic Numbered Episode Archiving**
   - Every run automatically increments the episode counter and creates an organized archive folder:
     ```text
     shorts-engine/episodes/
     ├── index.json
-    ├── ep-001-2026-12-08/
-    │   ├── job.json        # Exact scene script & props used
+    ├── ep-001-2026-12-09/
+    │   ├── script.txt      # Spoken narration script
+    │   ├── voiceover.mp3   # Neural TTS voiceover audio
+    │   ├── job.json        # Auto-synced scene script & props
     │   ├── video.mp4       # Rendered 1080x1920 30fps H.264 Short
-    │   └── metadata.json   # SEO title, description, tags & YouTube Shorts URL
-    └── ep-002-2026-12-09/
+    │   └── metadata.json   # SEO title, description, tags & YouTube URL
+    └── ep-002-2026-12-10/
         └── ...
     ```
 - **🚀 3 Flexible Auto-Publishing Methods**
@@ -49,10 +54,10 @@ Turn a JSON script, AI-generated outline, or folder of local clips into a crisp 
 
 ```mermaid
 flowchart LR
-    A["Profile & History<br/>(profiles/*.json)"] --> B["Script & Scene JSON<br/>(jobs/*.json)"]
-    B --> C["Remotion 9:16 Engine<br/>(1080x1920, 30fps)"]
-    C --> D["Episode Archive<br/>(episodes/ep-XXX-YYYY-MM-DD/)"]
-    D --> E{"Publish Mode"}
+    A["1. Scheduled Trigger<br/>& Profile History"] --> B["2. AI Script &<br/>SEO Metadata"]
+    B --> C["3. Neural Voiceover<br/>(edge-tts .mp3)"]
+    C --> D["4. Remotion 9:16 Edit<br/>& Episode Archive"]
+    D --> E{"5. Auto-Publish"}
     E -->|browser-bridge MCP| I["YouTube Studio<br/>(Universal AI Browser Bridge)"]
     E -->|YouTube API v3| F["YouTube Shorts<br/>(OAuth Refresh Token)"]
     E -->|Webhook| G["Postiz / n8n / Make<br/>(Reels / TikTok / Shorts)"]

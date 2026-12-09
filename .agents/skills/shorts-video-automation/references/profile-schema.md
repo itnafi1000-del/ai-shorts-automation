@@ -13,6 +13,11 @@ Profiles are stored in `g:\video automation ai\shorts-engine\profiles\<profile-i
   "language": "Bengali",
   "tone": "Energetic, crisp, easy to understand",
   "targetDurationSec": 25,
+  "voiceover": {
+    "enabled": true,
+    "voice": "bn-BD-PradeepNeural",
+    "rate": "+4%"
+  },
   "theme": {
     "preset": "midnight",
     "accentColor": "#38BDF8",
@@ -42,19 +47,23 @@ Profiles are stored in `g:\video automation ai\shorts-engine\profiles\<profile-i
 }
 ```
 
-## History File (`profiles/<profile-id>.history.json`)
+## Available Neural Voices (`edge-tts`)
+- Bengali Male: `bn-BD-PradeepNeural`
+- Bengali Female: `bn-BD-NabanitaNeural`
+- English Male: `en-US-AndrewNeural`
+- English Female: `en-US-AriaNeural`
 
-An array of objects appended after each run so topics are never repeated:
+## Episode Archive Structure
 
-```json
-[
-  {
-    "date": "2026-12-08",
-    "topic": "3 AI shortcuts to save 2 hours a day",
-    "title": "দিনে ২ ঘণ্টা বাঁচাবে এই ৩টি AI শর্টকাট! #Shorts",
-    "mp4Path": "G:\\video automation ai\\shorts-engine\\out\\daily-ai-tips-2026-12-08.mp4",
-    "videoUrl": "https://youtube.com/shorts/example",
-    "status": "published"
-  }
-]
+Each run automatically creates the next numbered episode folder:
+
+```text
+episodes/
+├── index.json
+└── ep-001-2026-12-09/
+    ├── script.txt       # Full spoken narration script
+    ├── voiceover.mp3    # Generated neural TTS audio
+    ├── job.json         # Synced scene-by-scene Remotion props
+    ├── video.mp4        # Rendered 1080x1920 30fps H.264 Short
+    └── metadata.json    # SEO title, description, tags & YouTube URL
 ```

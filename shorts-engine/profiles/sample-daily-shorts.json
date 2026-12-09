@@ -6,6 +6,11 @@
   "language": "Bengali",
   "tone": "Energetic, crisp, easy to understand",
   "targetDurationSec": 25,
+  "voiceover": {
+    "enabled": true,
+    "voice": "bn-BD-PradeepNeural",
+    "rate": "+4%"
+  },
   "theme": {
     "preset": "midnight",
     "accentColor": "#38BDF8",
@@ -22,8 +27,8 @@
   },
   "publish": {
     "platform": "youtube-shorts",
-    "method": "youtube-api",
-    "visibility": "public",
+    "method": "browser-bridge",
+    "visibility": "unlisted",
     "defaultHashtags": ["#Shorts", "#AI", "#TechTips"]
   },
   "schedule": {

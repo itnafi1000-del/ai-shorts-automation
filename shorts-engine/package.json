@@ -36,6 +36,7 @@
     "render:batch": "node scripts/render-batch.mjs",
     "auth:youtube": "node scripts/auth-youtube.mjs",
     "upload:youtube": "node scripts/upload-youtube.mjs",
+    "voiceover": "python scripts/generate-voiceover.py",
     "episode": "node scripts/run-episode.mjs"
   },
   "allowScripts": {
